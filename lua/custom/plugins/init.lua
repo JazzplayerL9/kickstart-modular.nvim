@@ -16,7 +16,7 @@ return {
         pattern = { 'cs', 'fsharp', 'vb' },
         callback = function()
           local map = function(keys, func, desc)
-            vim.keymap.set('n', keys, func, { buffer = true, desc = '.NET: ' .. desc })
+            vim.keymap.set('n', keys, func, { buf = true, desc = '.NET: ' .. desc })
           end
           map('<leader>np', '<cmd>DotnetUI new_item<cr>', '[N]ew [P]roject/Item')
           map('<leader>na', '<cmd>DotnetUI project package add<cr>', '[A]dd Package')
@@ -109,20 +109,7 @@ return {
       },
       { '<leader>ro', '<cmd>OverseerToggle<cr>', desc = 'Task: [O]pen list' },
       { '<leader>ra', '<cmd>OverseerTaskAction<cr>', desc = 'Task: [A]ction' },
-      {
-        '<leader>rs',
-        function()
-          local clients = vim.lsp.get_clients { bufnr = 0 }
-          for _, client in ipairs(clients) do
-            client:stop()
-          end
-          vim.schedule(function()
-            vim.cmd 'edit'
-          end)
-          vim.notify('Restarting LSP clients for current buffer...', vim.log.levels.INFO)
-        end,
-        desc = 'Task: [S]tart/Restart LSP',
-      },
+      { '<leader>rs', '<cmd>lsp restart<cr>', desc = 'Task: [S]tart/Restart LSP' },
       { '<leader>rm', '<cmd>OverseerRun<cr>', desc = 'Task: [M]anual run' },
     },
     config = function(_, opts)

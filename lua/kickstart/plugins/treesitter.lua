@@ -13,7 +13,6 @@ return {
       require('nvim-treesitter').install {
         'bash',
         'c',
-        'diff',
         'html',
         'lua',
         'luadoc',
@@ -41,11 +40,11 @@ return {
             pcall(vim.treesitter.start)
 
             -- Native folding
-            vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+            vim.wo.foldexpr = vim.treesitter.foldexpr
             vim.wo.foldmethod = 'expr'
 
             -- Indentation
-            vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+            vim.bo.indentexpr = require('nvim-treesitter').indentexpr
           end
         end,
       })
@@ -60,36 +59,43 @@ return {
     config = function()
       require('nvim-treesitter-textobjects').setup {
         select = {
-          enable = true,
           lookahead = true,
-          keymaps = {
-            ['af'] = '@function.outer',
-            ['if'] = '@function.inner',
-            ['ac'] = '@class.outer',
-            ['ic'] = '@class.inner',
-          },
         },
         move = {
-          enable = true,
           set_jumps = true,
-          goto_next_start = {
-            [']m'] = '@function.outer',
-            [']]'] = '@class.outer',
-          },
-          goto_next_end = {
-            [']M'] = '@function.outer',
-            [']['] = '@class.outer',
-          },
-          goto_previous_start = {
-            ['[m'] = '@function.outer',
-            ['[['] = '@class.outer',
-          },
-          goto_previous_end = {
-            ['[M'] = '@function.outer',
-            ['[]'] = '@class.outer',
-          },
         },
       }
+
+      local select = require 'nvim-treesitter-textobjects.select'
+      local move = require 'nvim-treesitter-textobjects.move'
+
+      local select_maps = {
+        ['af'] = { '@function.outer', 'Select outer function' },
+        ['if'] = { '@function.inner', 'Select inner function' },
+        ['ac'] = { '@class.outer', 'Select outer class' },
+        ['ic'] = { '@class.inner', 'Select inner class' },
+      }
+      for lhs, spec in pairs(select_maps) do
+        vim.keymap.set({ 'x', 'o' }, lhs, function()
+          select.select_textobject(spec[1], 'textobjects')
+        end, { desc = spec[2] })
+      end
+
+      local move_maps = {
+        { ']m', move.goto_next_start, '@function.outer', 'Next function start' },
+        { ']]', move.goto_next_start, '@class.outer', 'Next class start' },
+        { ']M', move.goto_next_end, '@function.outer', 'Next function end' },
+        { '][', move.goto_next_end, '@class.outer', 'Next class end' },
+        { '[m', move.goto_previous_start, '@function.outer', 'Previous function start' },
+        { '[[', move.goto_previous_start, '@class.outer', 'Previous class start' },
+        { '[M', move.goto_previous_end, '@function.outer', 'Previous function end' },
+        { '[]', move.goto_previous_end, '@class.outer', 'Previous class end' },
+      }
+      for _, spec in ipairs(move_maps) do
+        vim.keymap.set({ 'n', 'x', 'o' }, spec[1], function()
+          spec[2](spec[3], 'textobjects')
+        end, { desc = spec[4] })
+      end
     end,
   },
 }

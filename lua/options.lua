@@ -50,7 +50,7 @@ vim.opt.splitbelow = true
 --  See `:help 'list'`
 --  and `:help 'listchars'`
 vim.o.list = true
-vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
+vim.o.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
 
 -- Preview substitutions live, as you type!
 vim.opt.inccommand = 'split'
@@ -75,5 +75,16 @@ vim.opt.foldlevelstart = 99
 -- instead raise a dialog asking if you wish to save the current file(s)
 -- See `:help 'confirm'`
 vim.opt.confirm = true
+
+-- Enable Neovim's experimental UI2 (replaces legacy cmdline/message UI and hit-enter prompts)
+require('vim._core.ui2').enable {
+  enable = true,
+  msg = {
+    targets = {
+      default = 'cmd',
+      progress = 'msg',
+    },
+  },
+}
 
 -- vim: ts=2 sts=2 sw=2 et

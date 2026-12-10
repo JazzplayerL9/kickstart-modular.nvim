@@ -28,9 +28,6 @@ return {
       },
       'mason-org/mason-lspconfig.nvim',
 
-      -- Useful status updates for LSP.
-      { 'j-hui/fidget.nvim', opts = {} },
-
       -- `mason-tool-installer` ensures the tools we need are installed.
       'WhoIsSethDaniel/mason-tool-installer.nvim',
 
@@ -45,7 +42,7 @@ return {
         callback = function(event)
           local map = function(keys, func, desc, mode)
             mode = mode or 'n'
-            vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
+            vim.keymap.set(mode, keys, func, { buf = event.buf, desc = 'LSP: ' .. desc })
           end
 
           -- The following are now mapped by default in Neovim 0.11+:
@@ -70,11 +67,30 @@ return {
           map('gS', vim.lsp.buf.signature_help, 'LSP: [S]ignature Help')
 
           local client = vim.lsp.get_client_by_id(event.data.client_id)
-          if client and client:supports_method('textDocument/inlayHint', { bufnr = event.buf }) then
+          if client and client:supports_method('textDocument/inlayHint', event.buf) then
             map('<leader>th', function()
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
             end, '[T]oggle Inlay [H]ints')
           end
+        end,
+      })
+
+      -- Forward LSP progress notifications to Neovim's native progress UI (handled by ui2)
+      vim.api.nvim_create_autocmd('LspProgress', {
+        group = vim.api.nvim_create_augroup('kickstart-lsp-progress', { clear = true }),
+        callback = function(ev)
+          local value = ev.data.params.value
+          if not value then
+            return
+          end
+          vim.api.nvim_echo({ { value.message or 'done' } }, false, {
+            id = 'lsp.' .. tostring(ev.data.client_id) .. '.' .. tostring(ev.data.params.token),
+            kind = 'progress',
+            source = 'vim.lsp',
+            title = value.title,
+            status = value.kind ~= 'end' and 'running' or 'success',
+            percent = value.percentage,
+          })
         end,
       })
 
@@ -95,8 +111,8 @@ return {
         virtual_text = {
           -- This is the key setting. It tells Neovim to show virtual text
           -- for any diagnostic that is a WARNING or more severe (i.e., ERROR).
-          severity_min = vim.diagnostic.severity.WARN,
-          source = 'always', -- Always show the source of the diagnostic
+          severity = { min = vim.diagnostic.severity.WARN },
+          source = true, -- Always show the source of the diagnostic
           spacing = 4, -- Add some space for readability
         },
       }
@@ -278,9 +294,7 @@ return {
         'asm_lsp',
       }
 
-      for _, server in ipairs(servers) do
-        vim.lsp.enable(server)
-      end
+      vim.lsp.enable(servers)
 
       -- You can add configurations for other servers here, for example:
       -- vim.lsp.config('pyright', { ...pyright settings... })

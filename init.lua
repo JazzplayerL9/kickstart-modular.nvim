@@ -25,10 +25,11 @@ require 'lazy-bootstrap'
 require 'lazy-plugins'
 
 -- Ensure .asm files are treated as nasm for better highlighting/LSP
-vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
-  pattern = '*.asm',
-  command = 'set filetype=nasm',
-})
+vim.filetype.add {
+  extension = {
+    asm = 'nasm',
+  },
+}
 
 vim.o.exrc = true
 
