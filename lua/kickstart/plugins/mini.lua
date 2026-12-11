@@ -8,7 +8,14 @@ return {
       --  - va)  - [V]isually select [A]round [)]paren
       --  - yinq - [Y]ank [I]nside [N]ext [Q]uote
       --  - ci'  - [C]hange [I]nside [']quote
-      require('mini.ai').setup { n_lines = 500 }
+      local ai = require 'mini.ai'
+      ai.setup {
+        n_lines = 500,
+        custom_textobjects = {
+          f = ai.gen_spec.treesitter { a = '@function.outer', i = '@function.inner' },
+          c = ai.gen_spec.treesitter { a = '@class.outer', i = '@class.inner' },
+        },
+      }
 
       -- Add/delete/replace surroundings (brackets, quotes, etc.)
       -- Mapped to `gz*` to avoid conflicting with flash.nvim on `s`
@@ -29,9 +36,10 @@ return {
       }
 
       -- Go forward/backward with square brackets
-      -- Disable treesitter `[t`/`]t` to avoid conflicting with neotest failed-test jumps
+      -- Disable treesitter `[t`/`]t` (neotest) and comment `[c`/`]c` (gitsigns) + `[C`/`]C` (0.13 multicursor)
       require('mini.bracketed').setup {
         treesitter = { suffix = '' },
+        comment = { suffix = '' },
       }
 
       -- Simple and easy statusline.

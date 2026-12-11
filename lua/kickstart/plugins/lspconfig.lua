@@ -54,17 +54,17 @@ return {
           -- K: hover
 
           -- We can still override them with Telescope if we prefer that UI:
-          map('grr', require('telescope.builtin').lsp_references, 'LSP: [G]oto [R]eferences')
-          map('gri', require('telescope.builtin').lsp_implementations, 'LSP: [G]oto [I]mplementation')
+          map('grr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
+          map('gri', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
 
-          map('grd', require('telescope.builtin').lsp_definitions, 'LSP: [G]oto [D]efinition')
+          map('grd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
 
-          map('grD', vim.lsp.buf.declaration, 'LSP: [G]oto [D]eclaration')
-          map('gW', require('telescope.builtin').lsp_dynamic_workspace_symbols, 'LSP: Workspace Symbols')
-          map('grt', require('telescope.builtin').lsp_type_definitions, 'LSP: [G]oto [T]ype Definition')
+          map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+          map('gW', require('telescope.builtin').lsp_dynamic_workspace_symbols, 'Workspace Symbols')
+          map('grt', require('telescope.builtin').lsp_type_definitions, '[G]oto [T]ype Definition')
 
           -- Signature Help (Neovim 0.11+ also has <C-S> in insert mode by default)
-          map('gS', vim.lsp.buf.signature_help, 'LSP: [S]ignature Help')
+          map('gS', vim.lsp.buf.signature_help, '[S]ignature Help')
 
           local client = vim.lsp.get_client_by_id(event.data.client_id)
           if client and client:supports_method('textDocument/inlayHint', event.buf) then
@@ -101,7 +101,6 @@ return {
       })
 
       -- Diagnostic Config
-      vim.lsp.codelens.enable(true)
       vim.diagnostic.config {
         severity_sort = true,
         float = { border = 'rounded', source = 'if_many' },

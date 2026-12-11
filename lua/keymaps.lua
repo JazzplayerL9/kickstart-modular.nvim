@@ -1,9 +1,13 @@
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
 
--- Clear highlights on search when pressing <Esc> in normal mode
---  See `:help hlsearch`
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+-- Clear search highlights and Neovim 0.13 multicursors when pressing <Esc> in normal mode
+--  See `:help hlsearch` and `:help multicursor`
+local mc_ns = vim.api.nvim_create_namespace 'nvim.multicursor'
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd 'nohlsearch'
+  vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+end, { desc = 'Clear search highlight and multicursors' })
 
 -- Folding keymaps
 vim.keymap.set('n', '<leader>zf', 'za', { desc = '[Z]old toggle (current)' })

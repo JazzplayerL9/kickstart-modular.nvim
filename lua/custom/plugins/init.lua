@@ -14,15 +14,15 @@ return {
       require('dotnet').setup(opts)
       vim.api.nvim_create_autocmd('FileType', {
         pattern = { 'cs', 'fsharp', 'vb' },
-        callback = function()
+        callback = function(event)
           local map = function(keys, func, desc)
-            vim.keymap.set('n', keys, func, { buf = true, desc = '.NET: ' .. desc })
+            vim.keymap.set('n', keys, func, { buf = event.buf, desc = '.NET: ' .. desc })
           end
           map('<leader>np', '<cmd>DotnetUI new_item<cr>', '[N]ew [P]roject/Item')
           map('<leader>na', '<cmd>DotnetUI project package add<cr>', '[A]dd Package')
-          map('<leader>nx', '<cmd>DotnetUI project package remove<cr>', '[R]emove Package')
+          map('<leader>nx', '<cmd>DotnetUI project package remove<cr>', 'Remove Package')
           map('<leader>nr', '<cmd>DotnetUI project reference add<cr>', 'Add [R]eference')
-          map('<leader>nd', '<cmd>DotnetUI project reference remove<cr>', 'Remove [D]eference')
+          map('<leader>nd', '<cmd>DotnetUI project reference remove<cr>', 'Remove Reference')
         end,
       })
     end,
@@ -134,11 +134,6 @@ return {
       },
       {
         '<leader>o',
-        '<cmd>Trouble symbols toggle focus=false<cr>',
-        desc = 'Symbols (Trouble)',
-      },
-      {
-        '<leader>cs',
         '<cmd>Trouble symbols toggle focus=false<cr>',
         desc = 'Symbols (Trouble)',
       },

@@ -16,10 +16,10 @@ return {
 
       vim.api.nvim_create_autocmd('FileType', {
         pattern = 'toml',
-        callback = function()
+        callback = function(event)
           if vim.fn.expand('%:t') == 'Cargo.toml' then
             local function map(mode, lhs, rhs, desc)
-              vim.keymap.set(mode, lhs, rhs, { buf = true, silent = true, desc = 'Crates: ' .. desc })
+              vim.keymap.set(mode, lhs, rhs, { buf = event.buf, silent = true, desc = 'Crates: ' .. desc })
             end
 
             map('n', '<leader>ct', crates.toggle, '[T]oggle')
