@@ -146,53 +146,130 @@ return {
     }
     dap.adapters['probe-rs'] = dap.adapters['probe-rs-debug']
 
+    local function pick_executable(candidates)
+      local seen, unique = {}, {}
+      for _, path in ipairs(candidates) do
+        if path and path ~= '' and not seen[path] then
+          seen[path] = true
+          table.insert(unique, path)
+        end
+      end
+
+      if #unique == 1 then
+        return unique[1]
+      end
+
+      if #unique > 1 then
+        return coroutine.create(function(dap_run_co)
+          vim.ui.select(unique, { prompt = 'Select executable to debug:' }, function(choice)
+            coroutine.resume(dap_run_co, choice or dap.ABORT)
+          end)
+        end)
+      end
+
+      local sep = vim.fn.has 'win32' == 1 and '\\' or '/'
+      return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. sep, 'file')
+    end
+
     local function find_executable()
+      local is_win = vim.fn.has 'win32' == 1
+      local sep = is_win and '\\' or '/'
+      local ext = is_win and '.exe' or ''
+
+      -- Try NASM
+      if vim.bo.filetype == 'nasm' then
+        local candidates = {}
+        local current_bin = vim.fn.expand '%:p:r' .. ext
+        if vim.fn.executable(current_bin) == 1 then
+          table.insert(candidates, current_bin)
+        end
+        for _, asm in ipairs(vim.fn.glob('*.asm', false, true)) do
+          local bin = vim.fn.getcwd() .. sep .. vim.fn.fnamemodify(asm, ':t:r') .. ext
+          if vim.fn.executable(bin) == 1 then
+            table.insert(candidates, bin)
+          end
+        end
+        if #candidates > 0 then
+          return pick_executable(candidates)
+        end
+      end
+
       -- Try Rust (Cargo)
-      if vim.fn.glob 'Cargo.toml' ~= '' then
+      if vim.fs.root(0, 'Cargo.toml') or vim.fn.glob 'Cargo.toml' ~= '' then
         local target_dir = 'target'
-        -- Try to get the actual target directory from cargo metadata, but don't crash if it fails
+        local bin_names = {}
         local ok, metadata = pcall(function()
-          local out = vim.fn.system 'cargo metadata --format-version 1 --no-deps'
-          return vim.fn.json_decode(out)
+          local res = vim.system({ 'cargo', 'metadata', '--format-version', '1', '--no-deps' }):wait()
+          if res.code ~= 0 or not res.stdout then
+            return nil
+          end
+          return vim.json.decode(res.stdout)
         end)
 
-        if ok and metadata and metadata.target_directory then
-          target_dir = metadata.target_directory
+        if ok and metadata then
+          if metadata.target_directory then
+            target_dir = metadata.target_directory
+          end
+          for _, pkg in ipairs(metadata.packages or {}) do
+            for _, target in ipairs(pkg.targets or {}) do
+              if vim.tbl_contains(target.kind or {}, 'bin') and target.name then
+                table.insert(bin_names, target.name)
+              end
+            end
+          end
         end
 
-        local executable = target_dir .. (vim.fn.has 'win32' == 1 and '\\debug\\' or '/debug/') .. vim.fn.fnamemodify(vim.fn.getcwd(), ':t')
-        if vim.fn.has 'win32' == 1 then
-          executable = executable .. '.exe'
+        if #bin_names == 0 then
+          bin_names = { vim.fn.fnamemodify(vim.fn.getcwd(), ':t') }
         end
 
-        if vim.fn.filereadable(executable) == 1 then
-          return executable
+        local candidates = {}
+        for _, bin in ipairs(bin_names) do
+          local direct = target_dir .. sep .. 'debug' .. sep .. bin .. ext
+          if vim.fn.filereadable(direct) == 1 then
+            table.insert(candidates, direct)
+          end
+          for _, cross in ipairs(vim.fn.glob(target_dir .. sep .. '*' .. sep .. 'debug' .. sep .. bin .. ext, false, true)) do
+            if vim.fn.filereadable(cross) == 1 then
+              table.insert(candidates, cross)
+            end
+          end
+        end
+        if #candidates > 0 then
+          return pick_executable(candidates)
         end
       end
 
       -- Try .NET
-      local csproj = vim.fn.glob '*.csproj'
-      if csproj ~= '' then
-        local bin_dir = vim.fn.getcwd() .. (vim.fn.has 'win32' == 1 and '\\bin\\Debug\\' or '/bin/Debug/')
-        local frameworks = vim.fn.glob(bin_dir .. '*', 0, 1)
-        if #frameworks > 0 then
-          local executable = frameworks[1] .. (vim.fn.has 'win32' == 1 and '\\' or '/') .. vim.fn.fnamemodify(csproj, ':t:r')
-          if vim.fn.has 'win32' == 1 then
-            executable = executable .. '.exe'
-          else
-            -- On Linux, it might be the DLL or a standalone binary
-            if vim.fn.filereadable(executable) == 0 then
-              executable = executable .. '.dll'
+      local csprojs = vim.fs.find(function(name, path)
+        return name:match '%.csproj$' ~= nil and not path:match '[/\\]obj$' and not path:match '[/\\]bin$'
+      end, { path = vim.fn.getcwd(), type = 'file', limit = math.huge })
+
+      if #csprojs > 0 then
+        local candidates = {}
+        for _, csproj in ipairs(csprojs) do
+          local proj_dir = vim.fs.dirname(csproj)
+          local proj_name = vim.fn.fnamemodify(csproj, ':t:r')
+          local bin_dir = proj_dir .. sep .. 'bin' .. sep .. 'Debug' .. sep
+          for _, fw in ipairs(vim.fn.glob(bin_dir .. '*', false, true)) do
+            if vim.fn.isdirectory(fw) == 1 then
+              local executable = fw .. sep .. proj_name .. ext
+              if not is_win and vim.fn.filereadable(executable) == 0 then
+                executable = executable .. '.dll'
+              end
+              if vim.fn.filereadable(executable) == 1 then
+                table.insert(candidates, executable)
+              end
             end
           end
-          if vim.fn.filereadable(executable) == 1 then
-            return executable
-          end
+        end
+        if #candidates > 0 then
+          return pick_executable(candidates)
         end
       end
 
       -- Default fallback to manual selection
-      return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. (vim.fn.has 'win32' == 1 and '\\' or '/'), 'file')
+      return pick_executable {}
     end
 
     dap.configurations.rust = {

@@ -34,6 +34,7 @@ return {
         -- Conform can also run multiple formatters sequentially
         python = { 'ruff_organize_imports', 'ruff_format' },
         rust = { 'rustfmt' },
+        cs = { 'csharpier' },
         json = { 'prettier' },
         jsonc = { 'prettier' },
         --

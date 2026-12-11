@@ -5,7 +5,6 @@ return {
       cmd = { "dotnet", "test" },
       components = {
         "default",
-        { "on_output_parse", problem_matcher = "$mscompile" },
       },
     }
   end,

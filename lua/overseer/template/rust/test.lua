@@ -2,10 +2,9 @@ return {
   name = "cargo-test",
   builder = function()
     return {
-      cmd = { "cargo", "test" },
+      cmd = { "cargo", "nextest", "run" },
       components = {
         "default",
-        { "on_output_parse", problem_matcher = "$rustc" },
       },
     }
   end,
