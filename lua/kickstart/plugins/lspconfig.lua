@@ -256,6 +256,33 @@ vim.lsp.config('asm_lsp', {
   filetypes = { 'asm', 'nasm' },
 })
 
+-- Ensure a global asm-lsp NASM config exists on fresh Linux/Windows setups.
+do
+  local is_win = vim.fn.has 'win32' == 1
+  local config_root = is_win and vim.uv.os_getenv 'APPDATA'
+    or (vim.uv.os_getenv 'XDG_CONFIG_HOME' or vim.fs.joinpath(vim.uv.os_homedir() or '', '.config'))
+  if config_root and config_root ~= '' then
+    local asm_lsp_dir = vim.fs.joinpath(config_root, 'asm-lsp')
+    local asm_lsp_cfg = vim.fs.joinpath(asm_lsp_dir, '.asm-lsp.toml')
+    if vim.fn.filereadable(asm_lsp_cfg) == 0 then
+      local fmt = is_win and 'win64' or 'elf64'
+      vim.fn.mkdir(asm_lsp_dir, 'p')
+      vim.fn.writefile({
+        '[default_config]',
+        'version = "0.10.1"',
+        'assembler = "nasm"',
+        'instruction_set = "x86-64"',
+        '',
+        '[default_config.opts]',
+        'compiler = "nasm"',
+        ('compile_flags_txt = ["-f", "%s"]'):format(fmt),
+        'diagnostics = true',
+        'default_diagnostics = true',
+      }, asm_lsp_cfg)
+    end
+  end
+end
+
 -- Configure Roslyn (started by roslyn.nvim, which reads vim.lsp.config['roslyn'])
 vim.lsp.config('roslyn', {
   settings = {
