@@ -1,9 +1,11 @@
+local env = require 'custom.python_env'
+
 return {
   name = 'python-run',
   builder = function()
     local file = vim.fn.expand '%:p'
     return {
-      cmd = { 'python', file },
+      cmd = { env.resolve_python(), file },
       components = {
         'default',
       },

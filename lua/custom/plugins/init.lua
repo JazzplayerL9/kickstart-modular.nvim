@@ -49,7 +49,7 @@ vim.keymap.set('n', '<leader>rb', function()
     overseer.run_task { name = 'dotnet-build', autostart = true }
   elseif vim.fn.glob 'Cargo.toml' ~= '' then
     overseer.run_task { name = 'cargo-build', autostart = true }
-  elseif vim.fn.glob 'requirements.txt' ~= '' then
+  elseif vim.fn.glob 'requirements.txt' ~= '' or vim.fn.glob 'pyproject.toml' ~= '' then
     overseer.run_task { name = 'python-install-requirements', autostart = true }
   elseif vim.bo.filetype == 'nasm' or vim.fn.glob '*.asm' ~= '' then
     overseer.run_task { name = 'nasm-build', autostart = true }
