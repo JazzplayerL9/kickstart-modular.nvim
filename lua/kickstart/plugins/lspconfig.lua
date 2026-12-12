@@ -134,6 +134,7 @@ return {
           'bashls',
           'clangd',
           'codelldb',
+          'delve',
           'neocmake',
           'gopls',
           'lua_ls',
@@ -148,6 +149,7 @@ return {
           'asm-lsp',
           'prettier',
           'csharpier',
+          'roslyn',
         },
       }
 
