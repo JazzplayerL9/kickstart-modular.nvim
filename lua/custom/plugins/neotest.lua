@@ -10,6 +10,7 @@ vim.pack.add {
   gh 'rouge8/neotest-rust',
   gh 'Issafalcon/neotest-dotnet',
   gh 'nvim-neotest/neotest-python',
+  gh 'fredrikaverpil/neotest-golang',
   gh 'nvim-neotest/neotest',
 }
 
@@ -20,6 +21,7 @@ require('neotest').setup {
     require 'neotest-python' {
       dap = { adapter_name = 'debugpy' },
     },
+    require 'neotest-golang',
   },
 }
 

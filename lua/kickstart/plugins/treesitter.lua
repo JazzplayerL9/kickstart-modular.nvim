@@ -44,6 +44,7 @@ local parsers = {
   'toml',
   'vim',
   'vimdoc',
+  'yaml',
 }
 require('nvim-treesitter').install(parsers)
 
