@@ -128,6 +128,27 @@ return {
         vim.diagnostic.enable(not vim.diagnostic.is_enabled())
       end, { desc = '[T]oggle [D]iagnostics' })
 
+      -- Work around asm-lsp v0.10.1's locked openssl-sys dependency failing against OpenSSL 4+
+      -- by pointing pkg-config at openssl-3 while Mason builds asm-lsp.
+      local openssl3_pkgconfig = '/usr/lib/openssl-3/pkgconfig'
+      if vim.fn.isdirectory(openssl3_pkgconfig) == 1 then
+        require('mason-registry'):on('package:install:handle', function(handle)
+          if handle.package.name ~= 'asm-lsp' then
+            return
+          end
+          local prev = vim.uv.os_getenv 'PKG_CONFIG_PATH'
+          local next_path = prev and prev ~= '' and (openssl3_pkgconfig .. ':' .. prev) or openssl3_pkgconfig
+          vim.uv.os_setenv('PKG_CONFIG_PATH', next_path)
+          handle:once('closed', function()
+            if prev then
+              vim.uv.os_setenv('PKG_CONFIG_PATH', prev)
+            else
+              vim.uv.os_unsetenv 'PKG_CONFIG_PATH'
+            end
+          end)
+        end)
+      end
+
       -- Set up mason-tool-installer to ensure required LSPs and tools are installed.
       require('mason-tool-installer').setup {
         ensure_installed = {
