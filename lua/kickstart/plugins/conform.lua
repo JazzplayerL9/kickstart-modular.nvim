@@ -26,6 +26,7 @@ require('conform').setup {
     cs = { 'csharpier' },
     c = { 'clang-format' },
     cpp = { 'clang-format' },
+    go = { 'gofmt' },
     json = { 'prettier' },
     jsonc = { 'prettier' },
   },

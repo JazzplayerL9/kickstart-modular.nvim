@@ -46,6 +46,10 @@ vim.api.nvim_create_autocmd('LspAttach', {
         vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled { bufnr = event.buf }, { bufnr = event.buf })
       end, '[T]oggle Code [L]ens')
     end
+
+    if client and client.name == 'clangd' then
+      map('<leader>ch', '<cmd>LspClangdSwitchSourceHeader<cr>', 'Switch [C] [H]eader/Source')
+    end
   end,
 })
 

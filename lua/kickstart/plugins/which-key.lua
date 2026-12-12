@@ -22,6 +22,7 @@ require('which-key').setup {
     { '<leader>z', group = '[Z] Fold' },
     { '<leader>n', group = '[N] .NET' },
     { '<leader>v', group = '[V]env' },
+    { '<leader>p', group = '[P]ersistence / Session' },
     { 'gr', group = 'LSP Actions', mode = { 'n' } },
   },
 }

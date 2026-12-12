@@ -32,7 +32,7 @@ vim.api.nvim_create_autocmd('FileType', {
 
 -- overseer.nvim
 require('overseer').setup {
-  templates = { 'builtin', 'cargo', 'dotnet', 'rust', 'python', 'release', 'nasm', 'cpp' },
+  templates = { 'builtin', 'cargo', 'dotnet', 'rust', 'python', 'release', 'nasm', 'cpp', 'go' },
   component_aliases = {
     ['default'] = {
       { 'on_output_parse', problem_matcher = { '$rustc', '$mscompile', '$gcc' } },
@@ -55,6 +55,8 @@ vim.keymap.set('n', '<leader>rb', function()
     overseer.run_task { name = 'nasm-build', autostart = true }
   elseif vim.fn.glob 'CMakeLists.txt' ~= '' or vim.bo.filetype == 'c' or vim.bo.filetype == 'cpp' then
     overseer.run_task { name = 'cpp-build', autostart = true }
+  elseif vim.fn.glob 'go.mod' ~= '' or vim.bo.filetype == 'go' then
+    overseer.run_task { name = 'go-build', autostart = true }
   else
     overseer.run_task()
   end
@@ -68,6 +70,8 @@ vim.keymap.set('n', '<leader>rl', function()
     overseer.run_task { name = 'cargo-release', autostart = true }
   elseif vim.fn.glob 'CMakeLists.txt' ~= '' or vim.bo.filetype == 'c' or vim.bo.filetype == 'cpp' then
     overseer.run_task { name = 'cpp-release', autostart = true }
+  elseif vim.fn.glob 'go.mod' ~= '' or vim.bo.filetype == 'go' then
+    overseer.run_task { name = 'go-release', autostart = true }
   else
     overseer.run_task()
   end
@@ -85,6 +89,8 @@ vim.keymap.set('n', '<leader>rr', function()
     overseer.run_task { name = 'nasm-run', autostart = true }
   elseif vim.fn.glob 'CMakeLists.txt' ~= '' or vim.bo.filetype == 'c' or vim.bo.filetype == 'cpp' then
     overseer.run_task { name = 'cpp-run', autostart = true }
+  elseif vim.fn.glob 'go.mod' ~= '' or vim.bo.filetype == 'go' then
+    overseer.run_task { name = 'go-run', autostart = true }
   else
     overseer.run_task()
   end
@@ -100,6 +106,8 @@ vim.keymap.set('n', '<leader>rt', function()
     overseer.run_task { name = 'python-test', autostart = true }
   elseif vim.fn.glob 'CMakeLists.txt' ~= '' then
     overseer.run_task { name = 'cpp-test', autostart = true }
+  elseif vim.fn.glob 'go.mod' ~= '' or vim.bo.filetype == 'go' then
+    overseer.run_task { name = 'go-test', autostart = true }
   else
     overseer.run_task()
   end
