@@ -7,13 +7,14 @@ vim.pack.add { gh 'stevearc/conform.nvim' }
 require('conform').setup {
   notify_on_error = false,
   format_on_save = function(bufnr)
-    -- Disable format_on_save for languages without a standardized coding style.
-    local disable_filetypes = { c = true, cpp = true }
-    if disable_filetypes[vim.bo[bufnr].filetype] then
-      return nil
-    else
-      return { timeout_ms = 1000 }
+    -- Only format C/C++ on save when the project provides a clang-format config.
+    local ft = vim.bo[bufnr].filetype
+    if ft == 'c' or ft == 'cpp' then
+      if not vim.fs.root(bufnr, { '.clang-format', '_clang-format' }) then
+        return nil
+      end
     end
+    return { timeout_ms = 1000 }
   end,
   default_format_opts = {
     lsp_format = 'fallback',
@@ -23,6 +24,8 @@ require('conform').setup {
     python = { 'ruff_organize_imports', 'ruff_format' },
     rust = { 'rustfmt' },
     cs = { 'csharpier' },
+    c = { 'clang-format' },
+    cpp = { 'clang-format' },
     json = { 'prettier' },
     jsonc = { 'prettier' },
   },

@@ -126,6 +126,7 @@ require('mason-tool-installer').setup {
     'csharpier',
     'roslyn',
     'html-lsp',
+    'clang-format',
   },
 }
 
@@ -280,6 +281,18 @@ vim.lsp.config('roslyn', {
       dotnet_analyzer_diagnostics_scope = 'openFiles',
       dotnet_compiler_diagnostics_scope = 'openFiles',
     },
+  },
+})
+
+-- Configure clangd.
+vim.lsp.config('clangd', {
+  cmd = {
+    'clangd',
+    '--background-index',
+    '--clang-tidy',
+    '--header-insertion=iwyu',
+    '--completion-style=detailed',
+    '--function-arg-placeholders=1',
   },
 })
 

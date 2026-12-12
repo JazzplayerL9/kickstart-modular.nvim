@@ -32,10 +32,10 @@ vim.api.nvim_create_autocmd('FileType', {
 
 -- overseer.nvim
 require('overseer').setup {
-  templates = { 'builtin', 'cargo', 'dotnet', 'rust', 'python', 'release', 'nasm' },
+  templates = { 'builtin', 'cargo', 'dotnet', 'rust', 'python', 'release', 'nasm', 'cpp' },
   component_aliases = {
     ['default'] = {
-      { 'on_output_parse', problem_matcher = { '$rustc', '$mscompile' } },
+      { 'on_output_parse', problem_matcher = { '$rustc', '$mscompile', '$gcc' } },
       { 'on_exit_set_status' },
       { 'on_complete_notify' },
       { 'on_output_quickfix', open_on_exit = 'failure' },
@@ -53,6 +53,8 @@ vim.keymap.set('n', '<leader>rb', function()
     overseer.run_task { name = 'python-install-requirements', autostart = true }
   elseif vim.bo.filetype == 'nasm' or vim.fn.glob '*.asm' ~= '' then
     overseer.run_task { name = 'nasm-build', autostart = true }
+  elseif vim.fn.glob 'CMakeLists.txt' ~= '' or vim.bo.filetype == 'c' or vim.bo.filetype == 'cpp' then
+    overseer.run_task { name = 'cpp-build', autostart = true }
   else
     overseer.run_task()
   end
@@ -64,6 +66,8 @@ vim.keymap.set('n', '<leader>rl', function()
     overseer.run_task { name = 'dotnet-release', autostart = true }
   elseif vim.fn.glob 'Cargo.toml' ~= '' then
     overseer.run_task { name = 'cargo-release', autostart = true }
+  elseif vim.fn.glob 'CMakeLists.txt' ~= '' or vim.bo.filetype == 'c' or vim.bo.filetype == 'cpp' then
+    overseer.run_task { name = 'cpp-release', autostart = true }
   else
     overseer.run_task()
   end
@@ -79,6 +83,8 @@ vim.keymap.set('n', '<leader>rr', function()
     overseer.run_task { name = 'python-run', autostart = true }
   elseif vim.bo.filetype == 'nasm' or vim.fn.glob '*.asm' ~= '' then
     overseer.run_task { name = 'nasm-run', autostart = true }
+  elseif vim.fn.glob 'CMakeLists.txt' ~= '' or vim.bo.filetype == 'c' or vim.bo.filetype == 'cpp' then
+    overseer.run_task { name = 'cpp-run', autostart = true }
   else
     overseer.run_task()
   end
@@ -92,6 +98,8 @@ vim.keymap.set('n', '<leader>rt', function()
     overseer.run_task { name = 'cargo-test', autostart = true }
   elseif vim.bo.filetype == 'python' or vim.fn.glob 'pytest.ini' ~= '' or vim.fn.glob 'tests/' ~= '' then
     overseer.run_task { name = 'python-test', autostart = true }
+  elseif vim.fn.glob 'CMakeLists.txt' ~= '' then
+    overseer.run_task { name = 'cpp-test', autostart = true }
   else
     overseer.run_task()
   end
