@@ -164,8 +164,10 @@ require('treesitter-context').setup {
 ---@type RoslynNvimConfig
 require('roslyn').setup {}
 
--- oil.nvim
-require('oil').setup {}
+-- oil.nvim (opened explicitly via `-` / `:Oil` so it doesn't hijack Neo-tree on directory open)
+require('oil').setup {
+  default_file_explorer = false,
+}
 vim.keymap.set('n', '-', '<cmd>Oil<cr>', { desc = 'Open parent directory (Oil)' })
 
 -- Iterate over all sibling Lua files in this directory and load them.
