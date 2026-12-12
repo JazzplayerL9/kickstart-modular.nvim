@@ -10,12 +10,7 @@ vim.pack.add {
   gh 'nvim-lua/plenary.nvim',
   gh 'MunifTanjim/nui.nvim',
   { src = gh 's1n7ax/nvim-window-picker', version = vim.version.range '2.*' },
-  gh 'antosha417/nvim-lsp-file-operations',
-  gh 'folke/snacks.nvim',
-}
-
-require('snacks').setup {
-  image = { enabled = true },
+  gh 'Crysthamus/nvim-file-operations',
 }
 
 require('window-picker').setup {
@@ -41,7 +36,10 @@ require('window-picker').setup {
   end,
 }
 
-require('lsp-file-operations').setup()
+require('nvim-file-operations').setup()
+vim.lsp.config('*', {
+  capabilities = require('nvim-file-operations.config').default_capabilities(),
+})
 
 vim.keymap.set('n', '\\', '<Cmd>Neotree reveal<CR>', { desc = 'NeoTree reveal', silent = true })
 

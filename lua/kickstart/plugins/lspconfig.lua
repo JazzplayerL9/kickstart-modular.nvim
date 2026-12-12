@@ -125,6 +125,7 @@ require('mason-tool-installer').setup {
     'prettier',
     'csharpier',
     'roslyn',
+    'html-lsp',
   },
 }
 
@@ -251,7 +252,7 @@ vim.lsp.config('lua_ls', {
 
 -- Configure asm_lsp to include nasm filetype.
 vim.lsp.config('asm_lsp', {
-  filetypes = { 'asm', 'nasm', 's', 'S' },
+  filetypes = { 'asm', 'nasm' },
 })
 
 -- Configure Roslyn (started by roslyn.nvim, which reads vim.lsp.config['roslyn'])
@@ -294,6 +295,7 @@ local servers = {
   'rust_analyzer',
   'taplo',
   'asm_lsp',
+  'html',
 }
 
 vim.lsp.enable(servers)

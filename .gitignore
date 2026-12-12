@@ -7,5 +7,6 @@ spell/
 # Track nvim-pack-lock.json in your personal config if desired; see :help vim.pack-lockfile
 # Uncomment to ignore it instead:
 nvim-pack-lock.json
+lazy-lock.json
 
 .DS_Store

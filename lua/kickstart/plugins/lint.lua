@@ -8,15 +8,21 @@ lint.linters_by_ft = {
 }
 
 local lint_augroup = vim.api.nvim_create_augroup('lint', { clear = true })
-vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufWritePost' }, {
+vim.api.nvim_create_autocmd({ 'FileType', 'BufWritePost' }, {
   group = lint_augroup,
-  callback = function()
-    -- Only run the linter in buffers that you can modify in order to
-    -- avoid superfluous noise, notably within the handy LSP pop-ups that
-    -- describe the hovered symbol using Markdown.
-    if vim.bo.modifiable then
-      lint.try_lint()
-    end
+  callback = function(args)
+    vim.schedule(function()
+      if not vim.api.nvim_buf_is_valid(args.buf) then
+        return
+      end
+      -- Only run the linter in normal, modifiable buffers to avoid noise
+      -- in read-only or floating buffers (such as Markdown LSP hover popups).
+      if vim.bo[args.buf].modifiable and vim.bo[args.buf].buftype == '' then
+        vim.api.nvim_buf_call(args.buf, function()
+          lint.try_lint()
+        end)
+      end
+    end)
   end,
 })
 
