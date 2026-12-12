@@ -11,23 +11,30 @@ return {
       require('nvim-treesitter').setup()
 
       require('nvim-treesitter').install {
+        'asm',
         'bash',
         'c',
+        'cmake',
+        'cpp',
+        'c_sharp',
+        'go',
+        'gomod',
+        'gosum',
         'html',
+        'json',
         'lua',
         'luadoc',
         'markdown',
         'markdown_inline',
+        'nasm',
+        'ninja',
+        'python',
         'query',
-        'vim',
-        'vimdoc',
+        'razor',
         'rust',
         'toml',
-        'c_sharp',
-        'python',
-        'ninja',
-        'nasm',
-        'json',
+        'vim',
+        'vimdoc',
       }
 
       -- Enable Treesitter features (Highlight, Folds, Indent) via autocmd
