@@ -1,11 +1,11 @@
-return {
+local function gh(repo)
+  return 'https://github.com/' .. repo
+end
 
-  {
-    'catppuccin/nvim',
-    name = 'catppuccin',
-    priority = 1000,
-    config = function()
-      vim.cmd.colorscheme 'catppuccin-mocha'
-    end,
-  },
+vim.pack.add {
+  { src = gh 'catppuccin/nvim', name = 'catppuccin' },
 }
+
+vim.cmd.colorscheme 'catppuccin-mocha'
+
+-- vim: ts=2 sts=2 sw=2 et

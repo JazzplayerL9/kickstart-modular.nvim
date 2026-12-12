@@ -9,6 +9,43 @@ vim.keymap.set('n', '<Esc>', function()
   vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
 end, { desc = 'Clear search highlight and multicursors' })
 
+-- Diagnostic Config & Keymaps
+--  See `:help vim.diagnostic.Opts`
+vim.diagnostic.config {
+  update_in_insert = false,
+  severity_sort = true,
+  float = { border = 'rounded', source = 'if_many' },
+  underline = { severity = { min = vim.diagnostic.severity.WARN } },
+  signs = vim.g.have_nerd_font and {
+    text = {
+      [vim.diagnostic.severity.ERROR] = '󰅚 ',
+      [vim.diagnostic.severity.WARN] = '󰀪 ',
+      [vim.diagnostic.severity.INFO] = '󰋽 ',
+      [vim.diagnostic.severity.HINT] = '󰌶 ',
+    },
+  } or {},
+  virtual_text = {
+    -- Show virtual text for any diagnostic that is a WARNING or more severe
+    severity = { min = vim.diagnostic.severity.WARN },
+    source = true,
+    spacing = 4,
+  },
+  -- Auto open the float when jumping with `[d` and `]d`
+  jump = {
+    on_jump = function(_, bufnr)
+      vim.diagnostic.open_float {
+        bufnr = bufnr,
+        scope = 'cursor',
+        focus = false,
+      }
+    end,
+  },
+}
+
+vim.keymap.set('n', '<leader>td', function()
+  vim.diagnostic.enable(not vim.diagnostic.is_enabled())
+end, { desc = '[T]oggle [D]iagnostics' })
+
 -- Folding keymaps
 vim.keymap.set('n', '<leader>zf', 'za', { desc = '[Z]old toggle (current)' })
 vim.keymap.set('n', '<leader>za', 'zA', { desc = '[Z]old all toggle' })

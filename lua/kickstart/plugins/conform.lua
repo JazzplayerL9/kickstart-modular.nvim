@@ -1,47 +1,35 @@
-return {
-  { -- Autoformat
-    'stevearc/conform.nvim',
-    event = { 'BufWritePre' },
-    cmd = { 'ConformInfo' },
-    keys = {
-      {
-        '<leader>f',
-        function()
-          require('conform').format { async = true, lsp_format = 'fallback' }
-        end,
-        mode = { 'n', 'v' },
-        desc = '[F]ormat buffer',
-      },
-    },
-    opts = {
-      notify_on_error = false,
-      format_on_save = function(bufnr)
-        -- Disable "format_on_save lsp_fallback" for languages that don't
-        -- have a well standardized coding style. You can add additional
-        -- languages here or re-enable it for the disabled ones.
-        local disable_filetypes = { c = true, cpp = true }
-        if disable_filetypes[vim.bo[bufnr].filetype] then
-          return nil
-        else
-          return {
-            timeout_ms = 1000,
-            lsp_format = 'fallback',
-          }
-        end
-      end,
-      formatters_by_ft = {
-        lua = { 'stylua' },
-        -- Conform can also run multiple formatters sequentially
-        python = { 'ruff_organize_imports', 'ruff_format' },
-        rust = { 'rustfmt' },
-        cs = { 'csharpier' },
-        json = { 'prettier' },
-        jsonc = { 'prettier' },
-        --
-        -- You can use 'stop_after_first' to run the first available formatter from the list
-        -- javascript = { "prettierd", "prettier", stop_after_first = true },
-      },
-    },
+local function gh(repo)
+  return 'https://github.com/' .. repo
+end
+
+-- [[ Formatting ]]
+vim.pack.add { gh 'stevearc/conform.nvim' }
+require('conform').setup {
+  notify_on_error = false,
+  format_on_save = function(bufnr)
+    -- Disable format_on_save for languages without a standardized coding style.
+    local disable_filetypes = { c = true, cpp = true }
+    if disable_filetypes[vim.bo[bufnr].filetype] then
+      return nil
+    else
+      return { timeout_ms = 1000 }
+    end
+  end,
+  default_format_opts = {
+    lsp_format = 'fallback',
+  },
+  formatters_by_ft = {
+    lua = { 'stylua' },
+    python = { 'ruff_organize_imports', 'ruff_format' },
+    rust = { 'rustfmt' },
+    cs = { 'csharpier' },
+    json = { 'prettier' },
+    jsonc = { 'prettier' },
   },
 }
+
+vim.keymap.set({ 'n', 'v' }, '<leader>f', function()
+  require('conform').format { async = true }
+end, { desc = '[F]ormat buffer' })
+
 -- vim: ts=2 sts=2 sw=2 et
