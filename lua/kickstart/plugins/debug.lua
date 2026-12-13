@@ -91,16 +91,18 @@ if vim.fn.filereadable(debugpy_path) == 1 then
 end
 
 -- Minimal adapter definition for embedded Rust debugging
-dap.adapters['probe-rs-debug'] = {
-  type = 'server',
-  host = '127.0.0.1',
-  port = '${port}',
-  executable = {
-    command = 'probe-rs',
-    args = { 'dap-server', '--port', '${port}', '--single-session' },
-  },
-}
-dap.adapters['probe-rs'] = dap.adapters['probe-rs-debug']
+if vim.fn.executable 'probe-rs' == 1 then
+  dap.adapters['probe-rs-debug'] = {
+    type = 'server',
+    host = '127.0.0.1',
+    port = '${port}',
+    executable = {
+      command = 'probe-rs',
+      args = { 'dap-server', '--port', '${port}', '--single-session' },
+    },
+  }
+  dap.adapters['probe-rs'] = dap.adapters['probe-rs-debug']
+end
 
 local function pick_executable(candidates)
   local seen, unique = {}, {}
@@ -301,7 +303,10 @@ dap.configurations.rust = {
     terminal = 'integrated',
     sourceLanguages = { 'rust' },
   },
-  {
+}
+
+if vim.fn.executable 'probe-rs' == 1 then
+  table.insert(dap.configurations.rust, {
     name = 'Debug with probe-rs',
     type = 'probe-rs',
     request = 'launch',
@@ -311,8 +316,8 @@ dap.configurations.rust = {
     program = find_executable,
     cwd = '${workspaceFolder}',
     stopOnEntry = false,
-  },
-}
+  })
+end
 
 dap.configurations.cpp = {
   {

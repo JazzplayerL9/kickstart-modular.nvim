@@ -173,7 +173,8 @@ vim.lsp.config('rust_analyzer', {
   settings = {
     ['rust-analyzer'] = {
       files = {
-        watcher = 'client', -- Use Neovim's file watcher (more efficient)
+        -- Neovim disables workspace/didChangeWatchedFiles on Linux by default; use server watcher there.
+        watcher = vim.fn.has 'win32' == 1 and 'client' or 'server',
         excludeDirs = { '.git', '.cargo', '.direnv', 'target', 'node_modules' },
       },
       lru = {
