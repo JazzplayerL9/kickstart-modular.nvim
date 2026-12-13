@@ -26,6 +26,9 @@ end)
 -- Enable break indent
 vim.opt.breakindent = true
 
+-- Auto-reload files changed externally
+vim.opt.autoread = true
+
 -- Save undo history
 vim.opt.undofile = true
 
