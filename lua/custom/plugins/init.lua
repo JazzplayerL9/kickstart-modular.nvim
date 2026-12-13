@@ -32,7 +32,7 @@ vim.api.nvim_create_autocmd('FileType', {
 
 -- overseer.nvim
 require('overseer').setup {
-  templates = { 'builtin', 'cargo', 'dotnet', 'rust', 'python', 'release', 'nasm', 'cpp', 'go' },
+  templates = { 'builtin', 'cargo', 'dotnet', 'rust', 'python', 'release', 'asm', 'nasm', 'cpp', 'go' },
   component_aliases = {
     ['default'] = {
       { 'on_output_parse', problem_matcher = { '$rustc', '$mscompile', '$gcc' } },
@@ -51,8 +51,10 @@ vim.keymap.set('n', '<leader>rb', function()
     overseer.run_task { name = 'cargo-build', autostart = true }
   elseif vim.fn.glob 'requirements.txt' ~= '' or vim.fn.glob 'pyproject.toml' ~= '' then
     overseer.run_task { name = 'python-install-requirements', autostart = true }
-  elseif vim.bo.filetype == 'nasm' or vim.fn.glob '*.asm' ~= '' then
+  elseif vim.bo.filetype == 'nasm' or vim.fn.glob '*.nasm' ~= '' then
     overseer.run_task { name = 'nasm-build', autostart = true }
+  elseif vim.bo.filetype == 'asm' or vim.fn.glob '*.s' ~= '' or vim.fn.glob '*.S' ~= '' or vim.fn.glob '*.asm' ~= '' then
+    overseer.run_task { name = 'asm-build', autostart = true }
   elseif vim.fn.glob 'CMakeLists.txt' ~= '' or vim.bo.filetype == 'c' or vim.bo.filetype == 'cpp' then
     overseer.run_task { name = 'cpp-build', autostart = true }
   elseif vim.fn.glob 'go.mod' ~= '' or vim.bo.filetype == 'go' then
@@ -85,8 +87,10 @@ vim.keymap.set('n', '<leader>rr', function()
     overseer.run_task { name = 'cargo-run', autostart = true }
   elseif vim.bo.filetype == 'python' then
     overseer.run_task { name = 'python-run', autostart = true }
-  elseif vim.bo.filetype == 'nasm' or vim.fn.glob '*.asm' ~= '' then
+  elseif vim.bo.filetype == 'nasm' or vim.fn.glob '*.nasm' ~= '' then
     overseer.run_task { name = 'nasm-run', autostart = true }
+  elseif vim.bo.filetype == 'asm' or vim.fn.glob '*.s' ~= '' or vim.fn.glob '*.S' ~= '' or vim.fn.glob '*.asm' ~= '' then
+    overseer.run_task { name = 'asm-run', autostart = true }
   elseif vim.fn.glob 'CMakeLists.txt' ~= '' or vim.bo.filetype == 'c' or vim.bo.filetype == 'cpp' then
     overseer.run_task { name = 'cpp-run', autostart = true }
   elseif vim.fn.glob 'go.mod' ~= '' or vim.bo.filetype == 'go' then

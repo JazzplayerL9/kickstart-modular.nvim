@@ -261,7 +261,7 @@ vim.lsp.config('asm_lsp', {
   filetypes = { 'asm', 'nasm' },
 })
 
--- Ensure a global asm-lsp NASM config exists on fresh Linux/Windows setups.
+-- Ensure a global asm-lsp GAS (Intel syntax) config exists on fresh Linux/Windows setups.
 do
   local is_win = vim.fn.has 'win32' == 1
   local config_root = is_win and vim.uv.os_getenv 'APPDATA'
@@ -270,17 +270,20 @@ do
     local asm_lsp_dir = vim.fs.joinpath(config_root, 'asm-lsp')
     local asm_lsp_cfg = vim.fs.joinpath(asm_lsp_dir, '.asm-lsp.toml')
     if vim.fn.filereadable(asm_lsp_cfg) == 0 then
-      local fmt = is_win and 'win64' or 'elf64'
+      local compiler = vim.fn.executable 'gcc' == 1 and 'gcc'
+        or (vim.fn.executable 'clang' == 1 and 'clang' or 'gcc')
+      local flags = compiler == 'gcc' and '["-Wa,-msyntax=intel,-mnaked-reg"]'
+        or '["-mllvm", "--x86-asm-syntax=intel"]'
       vim.fn.mkdir(asm_lsp_dir, 'p')
       vim.fn.writefile({
         '[default_config]',
         'version = "0.10.1"',
-        'assembler = "nasm"',
+        'assembler = "gas"',
         'instruction_set = "x86-64"',
         '',
         '[default_config.opts]',
-        'compiler = "nasm"',
-        ('compile_flags_txt = ["-f", "%s"]'):format(fmt),
+        ('compiler = "%s"'):format(compiler),
+        ('compile_flags_txt = %s'):format(flags),
         'diagnostics = true',
         'default_diagnostics = true',
       }, asm_lsp_cfg)

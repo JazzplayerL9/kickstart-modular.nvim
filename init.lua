@@ -47,13 +47,6 @@ require 'pack'
 -- [[ Configure and install plugins ]]
 require 'plugins'
 
--- Ensure .asm files are treated as nasm for better highlighting/LSP
-vim.filetype.add {
-  extension = {
-    asm = 'nasm',
-  },
-}
-
 vim.o.exrc = true
 
 -- The line beneath this is called `modeline`. See `:help modeline`

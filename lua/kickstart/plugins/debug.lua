@@ -134,17 +134,19 @@ local function find_executable()
   local sep = is_win and '\\' or '/'
   local ext = is_win and '.exe' or ''
 
-  -- Try NASM
-  if vim.bo.filetype == 'nasm' then
+  -- Try Assembly (GAS / NASM)
+  if vim.bo.filetype == 'asm' or vim.bo.filetype == 'nasm' then
     local candidates = {}
     local current_bin = vim.fn.expand '%:p:r' .. ext
     if vim.fn.executable(current_bin) == 1 then
       table.insert(candidates, current_bin)
     end
-    for _, asm in ipairs(vim.fn.glob('*.asm', false, true)) do
-      local bin = vim.fn.getcwd() .. sep .. vim.fn.fnamemodify(asm, ':t:r') .. ext
-      if vim.fn.executable(bin) == 1 then
-        table.insert(candidates, bin)
+    for _, pat in ipairs { '*.s', '*.S', '*.asm', '*.nasm' } do
+      for _, asm in ipairs(vim.fn.glob(pat, false, true)) do
+        local bin = vim.fs.joinpath(vim.fn.getcwd(), vim.fn.fnamemodify(asm, ':t:r') .. ext)
+        if vim.fn.executable(bin) == 1 then
+          table.insert(candidates, bin)
+        end
       end
     end
     if #candidates > 0 then
@@ -350,5 +352,6 @@ dap.configurations.nasm = {
     stopOnEntry = true,
   },
 }
+dap.configurations.asm = dap.configurations.nasm
 
 -- vim: ts=2 sts=2 sw=2 et

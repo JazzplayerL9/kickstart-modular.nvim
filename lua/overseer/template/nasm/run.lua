@@ -19,7 +19,7 @@ return {
   end,
   condition = {
     callback = function()
-      return vim.bo.filetype == 'nasm' or vim.fn.glob '*.asm' ~= ''
+      return vim.bo.filetype == 'nasm' or vim.fn.glob '*.nasm' ~= '' or vim.fn.glob '*.asm' ~= ''
     end,
   },
 }
