@@ -122,7 +122,7 @@ require('mason-tool-installer').setup {
     'ruff',
     'debugpy',
     'stylua',
-    'taplo',
+    'tombi',
     'markdownlint',
     'vale',
     'asm-lsp',
@@ -264,16 +264,13 @@ vim.lsp.config('asm_lsp', {
 -- Ensure a global asm-lsp GAS (Intel syntax) config exists on fresh Linux/Windows setups.
 do
   local is_win = vim.fn.has 'win32' == 1
-  local config_root = is_win and vim.uv.os_getenv 'APPDATA'
-    or (vim.uv.os_getenv 'XDG_CONFIG_HOME' or vim.fs.joinpath(vim.uv.os_homedir() or '', '.config'))
+  local config_root = is_win and vim.uv.os_getenv 'APPDATA' or (vim.uv.os_getenv 'XDG_CONFIG_HOME' or vim.fs.joinpath(vim.uv.os_homedir() or '', '.config'))
   if config_root and config_root ~= '' then
     local asm_lsp_dir = vim.fs.joinpath(config_root, 'asm-lsp')
     local asm_lsp_cfg = vim.fs.joinpath(asm_lsp_dir, '.asm-lsp.toml')
     if vim.fn.filereadable(asm_lsp_cfg) == 0 then
-      local compiler = vim.fn.executable 'gcc' == 1 and 'gcc'
-        or (vim.fn.executable 'clang' == 1 and 'clang' or 'gcc')
-      local flags = compiler == 'gcc' and '["-Wa,-msyntax=intel,-mnaked-reg"]'
-        or '["-mllvm", "--x86-asm-syntax=intel"]'
+      local compiler = vim.fn.executable 'gcc' == 1 and 'gcc' or (vim.fn.executable 'clang' == 1 and 'clang' or 'gcc')
+      local flags = compiler == 'gcc' and '["-Wa,-msyntax=intel,-mnaked-reg"]' or '["-mllvm", "--x86-asm-syntax=intel"]'
       vim.fn.mkdir(asm_lsp_dir, 'p')
       vim.fn.writefile({
         '[default_config]',
@@ -341,7 +338,7 @@ local servers = {
   'basedpyright',
   'ruff',
   'rust_analyzer',
-  'taplo',
+  'tombi',
   'asm_lsp',
   'html',
 }
