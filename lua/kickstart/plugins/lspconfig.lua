@@ -118,7 +118,7 @@ require('mason-tool-installer').setup {
     'gopls',
     'lua_ls',
     'netcoredbg',
-    'basedpyright',
+    'ty',
     'ruff',
     'debugpy',
     'stylua',
@@ -137,24 +137,14 @@ require('mason-tool-installer').setup {
 -- Configure each language server individually using vim.lsp.config.
 -- Note: blink.cmp extends global LSP capabilities internally; no manual override needed.
 
--- Configure basedpyright.
-vim.lsp.config('basedpyright', {
+-- Configure ty.
+vim.lsp.config('ty', {
   settings = {
-    basedpyright = {
-      analysis = {
-        autoSearchPaths = true,
-        useLibraryCodeForTypes = true,
-        diagnosticMode = 'openFilesOnly',
-        typeCheckingMode = 'standard',
-        diagnosticSeverityOverrides = {
-          reportUnusedImport = 'none',
-          reportUnusedVariable = 'none',
-        },
-        inlayHints = {
-          callArgumentNames = 'all',
-          functionReturnTypes = true,
-          variableTypes = true,
-        },
+    ty = {
+      diagnosticMode = 'openFilesOnly',
+      inlayHints = {
+        callArgumentNames = true,
+        variableTypes = true,
       },
     },
   },
@@ -163,7 +153,7 @@ vim.lsp.config('basedpyright', {
 -- Configure ruff.
 vim.lsp.config('ruff', {
   on_attach = function(client, _)
-    -- Disable hover in favor of basedpyright
+    -- Disable hover in favor of ty
     client.server_capabilities.hoverProvider = false
   end,
 })
@@ -335,7 +325,7 @@ local servers = {
   'neocmake',
   'gopls',
   'lua_ls',
-  'basedpyright',
+  'ty',
   'ruff',
   'rust_analyzer',
   'tombi',
